@@ -1,15 +1,14 @@
-Màn ST7789 | VCC | 3V3
-Màn ST7789 | GND | GND
-Màn ST7789 | SCL / SCK | GPIO12
-Màn ST7789 | SDA / MOSI | GPIO11
-Màn ST7789 | CS | GPIO10
-Màn ST7789 | DC | GPIO9
-Màn ST7789 | RES / RST | GPIO8
-Màn ST7789 | LEDA (đèn nền +) | 3V3 qua trở 100Ω | sáng luôn; dùng điểm ON/OFF thì để trống
-Màn ST7789 | LEDK (đèn nền -) | GND | dùng điểm ON/OFF thì để trống
-Mạch đồng hồ LY736 | Điểm ON/OFF đèn | 3V3 | dùng điểm này thì LEDA, LEDK để trống
-Cảm ứng CST816D | VCC | 3V3
-Cảm ứng CST816D | GND | GND
-Cảm ứng CST816D | SDA | GPIO13
-Cảm ứng CST816D | SCL | GPIO14
-Cảm ứng CST816D | INT, RST | để trống
+Màn hình ST7789 | VCC | 3V3 | nguồn màn, không nối 5V
+Màn hình ST7789 | GND | GND |
+Màn hình ST7789 | SCL / SCK | GPIO12 |
+Màn hình ST7789 | SDA / MOSI | GPIO11 |
+Màn hình ST7789 | CS | GPIO10 |
+Màn hình ST7789 | DC | GPIO9 |
+Màn hình ST7789 | RES / RST | GPIO8 |
+Đèn nền, cách 1 | LEDA (đèn +) | 3V3 | nối qua 1 trở 100Ω
+Đèn nền, cách 1 | LEDK (đèn −) | GND |
+Đèn nền, cách 2 | Điểm ON/OFF trên mạch LY736 | 3V3 | dùng cách này thì bỏ trống LEDA, LEDK
+Cảm ứng CST816D | VCC | 3V3 |
+Cảm ứng CST816D | GND | GND |
+Cảm ứng CST816D | SDA | GPIO13 |
+Cảm ứng CST816D | SCL | GPIO14 | INT, RST của cảm ứng để trống

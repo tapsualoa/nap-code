@@ -7,13 +7,27 @@
 - Không kết nối được: giữ nút **BOOT**, nhấn rồi thả **RST**, sau đó thả **BOOT**, rồi bấm nạp lại.
 - Mạch có 2 cổng USB-C thì cắm cổng nào cũng được; nếu một cổng không nhận, đổi sang cổng kia.
 
+## Nối dây
+1. **Rút điện** mạch trước khi nối.
+2. Nối **màn hình** (7 dây) và **cảm ứng** (4 dây) đúng theo bảng **Sơ đồ chân**. Dây nguồn nối **3V3**, không nối 5V.
+3. Chân **INT** và **RST** của cảm ứng để trống, không cần nối.
+4. **Đèn nền**: chọn **một trong hai cách** dưới đây, không nối cả hai.
+- **Cách 1 (dễ nhất):** LEDA (đèn +) nối 3V3 qua **1 trở 100Ω**, LEDK (đèn −) nối GND.
+- **Cách 2 (dùng mạch đồng hồ LY736):** nối điểm **ON/OFF** trên mạch vào 3V3, bỏ trống LEDA và LEDK.
+
 ## Lần đầu sử dụng
-1. Nối dây theo **sơ đồ chân**, cắm nguồn USB cho mạch.
+1. Nối dây xong, cắm USB cấp nguồn cho mạch.
 2. Màn hình hiện màn khởi động khoảng 3 giây, rồi hiện **thông tin WiFi**.
 3. Trên điện thoại, vào **Cài đặt WiFi**, kết nối mạng **DONG-HO-GIF** (không có mật khẩu).
 4. Mở trình duyệt (Chrome, Safari…), vào địa chỉ **192.168.4.1**.
 5. Bấm **Chọn ảnh / GIF / video**, chọn file. Video chọn được số hình/giây và độ dài (tới 60 giây).
 6. Bấm **Gửi sang ESP32**. Màn hình phát GIF lặp lại liên tục, tắt máy mở lại vẫn còn.
+
+## Màn không lên?
+- **Màn tối hẳn:** kiểm tra lại dây **đèn nền** (cách 1 hoặc cách 2).
+- **Màn sáng trắng, không có hình:** kiểm tra 5 dây **SCK, MOSI, CS, DC, RST**.
+- **Chạm không ăn:** kiểm tra 2 dây **SDA, SCL** của cảm ứng.
+- Hình bị ngược màu, lật hoặc lệch: xem mục **Chỉnh màn** bên dưới.
 
 ## Cảm ứng
 - **Chạm màn**: hiện thông tin WiFi để gửi ảnh mới.
@@ -30,5 +44,5 @@
 ## Lưu ý
 - **Nạp lại** bản mới thì phần **Chỉnh màn** về mặc định, cần chỉnh lại. GIF đã gửi vẫn còn (trừ khi tick **Xoá sạch bộ nhớ**).
 - GIF dài được trang tự bỏ bớt khung cho vừa bộ nhớ (tối đa khoảng 10MB).
-- Đèn nền màn: nối LEDA vào **3V3 qua trở 100Ω**, LEDK vào GND (bản này không chỉnh độ sáng). Nếu dùng điểm ON/OFF đèn trên mạch đồng hồ thì để trống LEDA, LEDK.
+- Bản này không chỉnh độ sáng đèn nền.
 - Muốn **album nhiều GIF**, **đồng hồ nổi trên video**, **lịch âm**, **thời tiết**: dùng **Bản Pro**.
