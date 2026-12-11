@@ -9,7 +9,7 @@ export const UI_DEFAULT = {
   reqTitle: "Cần chuẩn bị",
   reqList: "**Máy tính** + trình duyệt **Chrome** hoặc **Edge**\nMạch: **{mach}**\nCáp USB **có dây dữ liệu** (không dùng cáp chỉ sạc)\nWindows chưa nhận cổng COM? Cài driver [CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html) hoặc [CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)",
   fixTitle: "Không kết nối được?",
-  fixList: "Giữ nút **BOOT**, nhấn rồi thả **RST**, sau đó thả **BOOT**\nBấm nạp lại\nNạp xong nhấn **RST** một lần",
+  fixList: "Đóng **Arduino IDE**, Serial Monitor và các tab nạp khác\nGiữ nút **BOOT**, nhấn rồi thả **RST**, sau đó thả **BOOT**\nBấm nạp lại\nVẫn lỗi: thử cáp khác, cắm thẳng vào máy (không qua hub)\nNạp xong nhấn **RST** một lần",
   goBtn: "⚡ Kết nối mạch & nạp",
   contactTitle: "Liên hệ",
   contactSub: "Hỏi cách lắp mạch, góp ý hoặc báo lỗi",

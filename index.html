@@ -37,6 +37,7 @@
         <h2 id="pName" style="font-size:22px;flex:1"></h2><span class="pill" id="pChip"></span>
       </div>
       <p class="muted small" id="pDesc" style="margin:8px 0 0"></p>
+      <div class="note warn" id="pNeed" style="margin-top:10px"></div>
       <a class="btn sm hide" id="pPlay" target="_blank" rel="noopener" style="margin-top:10px">▶ Chơi thử trên web</a>
 
       <div class="stepbox">
@@ -114,8 +115,10 @@
       </ul>
       <h3 style="font-size:17px;margin:18px 0 6px" id="uiFixT">Không kết nối được?</h3>
       <ol class="req" style="padding-left:18px;margin:8px 0" id="uiFixL">
+        <li>Đóng <b>Arduino IDE</b>, Serial Monitor và các tab nạp khác</li>
         <li>Giữ nút <b>BOOT</b>, nhấn rồi thả <b>RST</b>, sau đó thả <b>BOOT</b></li>
         <li>Bấm nạp lại</li>
+        <li>Vẫn lỗi: thử cáp khác, cắm thẳng vào máy (không qua hub)</li>
         <li>Nạp xong nhấn <b>RST</b> một lần</li>
       </ol>
       <div id="pNote" class="note hide"></div>
@@ -189,6 +192,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/spark-md5@3.0.2/spark-md5.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
-<script type="module" src="js/flasher.js?v=33"></script>
+<script type="module" src="js/flasher.js?v=34"></script>
 </body>
 </html>

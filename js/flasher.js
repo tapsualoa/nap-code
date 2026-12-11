@@ -1,4 +1,4 @@
-// Trang nap cong khai
+// Trang nap cong khai · phien ban v34 (11/12/26: ghi ro mach can dung, ghi loi that, tu giam toc do khi nhieu)
 import { ESPLoader, Transport } from "https://cdn.jsdelivr.net/npm/esptool-js@0.7.0/bundle.js";
 import {
   auth, db, BRAND, authReady, signInAnonymously, deviceInfo, country, esc, normCode,
@@ -7,7 +7,7 @@ import {
 import { loadGuide, guideHtml, pinsHtml } from "./guides.js";
 import { downloadPins, downloadGuide } from "./taive.js";
 import { applyUI } from "./giaodien.js";
-import { identify, espDetails, checkFit } from "./chip.js";
+import { identify, espDetails, checkFit, usbInfo } from "./chip.js";
 import { loadOptions, renderOptions, checkOptions, buildConfig, attachConfig } from "./tuychon.js";
 
 const $ = (id) => document.getElementById(id);
@@ -274,6 +274,7 @@ const proFree = (p) => p?.proFree === true;                             // chu t
 const noCode = () => proFree(cur) || ownerMode;                       // ban Pro khong can nhap ma
 const limited = (t) => !ownerMode && (t === "free" || (t === "pro" && proFree(cur)));   // ban bi gioi han luot nap theo gio (dung chung 1 bo dem)
 let hasOpts = false, chipInfo = null, savedPort = null, goText = "";
+const SLOW_BAUD = 230400; let flashBaud = 921600;   // toc do nap; tu giam khi bi nhieu
 
 function pick(id, scroll) {
   if (busy) return;
@@ -289,6 +290,7 @@ function pick(id, scroll) {
   { const pid0 = cur.id; fetch(`choi/${pid0}/index.html`, { method: "HEAD", cache: "no-cache" }).then((r) => {
       if (r.ok && cur && cur.id === pid0) { $("pPlay").href = `choi/${pid0}/`; $("pPlay").classList.remove("hide"); } }).catch(() => {}); }
   applyUI(siteCfg, cur.board || cur.chip || "ESP32");   // khung "Can chuan bi" co ten mach cua du an
+  $("pNeed").innerHTML = needHtml(cur);
   $("pNote").textContent = cur.note || "";
   $("pNote").classList.toggle("hide", !cur.note);
   // Danh sach tinh nang: hien 4 dong dau, con lai an sau nut "Xem them"
@@ -392,6 +394,35 @@ function lockPro() {
 }
 
 // ---------- Kiem tra mach ----------
+// Mach du an can (hien tren cung + kem vao loi sai mach)
+function needText(p) {
+  const chip = p.chip || "ESP32", board = p.board && p.board !== chip ? p.board : "";
+  const mem = [p.minFlash ? `flash ${p.minFlash}MB` : "", p.minPsram ? `PSRAM ${p.minPsram}MB` : ""].filter(Boolean).join(", ");
+  return { chip, board, mem };
+}
+function needHtml(p) {
+  const n = needText(p);
+  const others = ["ESP32", "ESP32-S3", "ESP32-C3", "ESP32-S2"].filter((c) => c !== n.chip).slice(0, 2).join(" hoặc ");
+  return `⚠️ Chỉ nạp được cho mạch <b>${esc(n.board || n.chip)}</b>${n.board ? ` (chip ${esc(n.chip)}${n.mem ? ", " + esc(n.mem) : ""})` : n.mem ? ` (${esc(n.mem)})` : ""}.
+    Mạch ${esc(others)} không chạy được. Bấm <b>Kiểm tra mạch</b> trước khi nạp để chắc chắn.`;
+}
+function wrongBoardTip(p) { const n = needText(p); return `Dự án này chỉ chạy trên mạch ${n.board || n.chip}${n.mem ? " (" + n.mem + ")" : ""}, bạn cần dùng đúng loại mạch này.`; }
+// Loi ket noi -> goi y theo loi that
+function connectTip(err) {
+  const m = String(err?.message || err || "");
+  if (/open|busy|in use|access denied|NetworkError/i.test(m))
+    return "Cổng đang bị chương trình khác dùng. Đóng Arduino IDE, Serial Monitor và các tab nạp khác, rút cắm lại mạch rồi bấm nạp lại.";
+  return "Mạch chưa vào chế độ nạp. Giữ nút BOOT, nhấn rồi thả RST, thả BOOT rồi bấm nạp lại. Vẫn không được thì thử cáp USB khác (cáp có dây dữ liệu), cắm thẳng vào máy và cài driver CH340 hoặc CP210x.";
+}
+const devTag = (port) => { const u = port ? usbInfo(port) : {}, d = deviceInfo(); return `${u.usbName || u.usb || "USB ?"} · ${d.os} · ${d.browser}`; };
+// Ghi lai lan kiem tra mach that bai (de xem trong trang quan ly)
+async function logCheckFail(err, info) {
+  try {
+    if (!uid) { await signInAnonymously(auth); uid = auth.currentUser.uid; }
+    await addDoc(collection(db, "flashes"), { project: cur?.id || "", tier: tier() || "free", ver: cur?.[tier() || "free"]?.ver || "",
+      chip: info?.chip || "", mac: info?.mac || "", ok: false, err: String(err).slice(0, 300), stage: "nút kiểm tra", code: "", ms: 0, uid, at: serverTimestamp() });
+  } catch (e) { console.warn("check log", e); }
+}
 function showFit() {
   const box = $("chkRes");
   if (!chipInfo) { box.classList.add("hide"); return; }
@@ -399,7 +430,7 @@ function showFit() {
   const row = (k, v) => v ? `<tr><td class="muted">${k}</td><td><b>${esc(v)}</b></td></tr>` : "";
   box.innerHTML = `<div class="note ${f.ok ? (f.warn.length ? "warn" : "ok") : "bad"}" style="margin-top:10px">
       ${f.ok ? (f.warn.length ? "⚠️ Mạch dùng được, lưu ý:" : "✅ Mạch phù hợp với dự án này") : "❌ Mạch chưa phù hợp:"}
-      ${[...f.problems, ...f.warn].map((x) => `<div>• ${esc(x)}</div>`).join("")}</div>
+      ${[...f.problems, ...f.warn].map((x) => `<div>• ${esc(x)}</div>`).join("")}${f.ok ? "" : `<div>👉 ${esc(i.kind === "unknown" ? connectTip("") : wrongBoardTip(cur))}</div>`}</div>
     <table class="tbl" style="margin-top:6px">${row("Mạch", i.desc)}${row("Chip", i.kind === "esp" ? i.chip : i.chip)}
       ${row("Flash", i.flashMB ? i.flashMB + " MB" : "")}${row("PSRAM", i.kind === "esp" ? (i.psramMB ? i.psramMB + " MB" : "Không thấy") : "")}
       ${row("Tính năng", (i.features || []).join(", "))}${row("MAC", i.mac)}${row("Cổng USB", i.usb + (i.usbName ? " · " + i.usbName : ""))}</table>`;
@@ -416,8 +447,11 @@ $("chkBtn").onclick = async () => {
     chipInfo = await identify(port, (m) => console.log("[kiem tra]", m));
     savedPort = port;
     showFit();
+    const f = checkFit(chipInfo, cur);
+    if (!f.ok) logCheckFail(`${f.problems.join(" ")} [${devTag(port)}]`, chipInfo);
   } catch (e) {
-    $("chkRes").innerHTML = `<div class="note bad" style="margin-top:10px">Không đọc được mạch: ${esc(e.message || e)}</div>`;
+    $("chkRes").innerHTML = `<div class="note bad" style="margin-top:10px">Không đọc được mạch: ${esc(e.message || e)}<br>👉 ${esc(connectTip(e))}</div>`;
+    logCheckFail(`Không đọc được mạch [${devTag(port)}] ${e.message || e}`, null);
   } finally { busy = false; $("chkBtn").disabled = false; $("chkBtn").textContent = "🔍 Kiểm tra mạch"; }
 };
 
@@ -477,7 +511,7 @@ const log = (t) => { logEl.textContent += t + "\n"; logEl.scrollTop = 1e9; };
 const term = { clean() { logEl.textContent = ""; }, writeLine: log, write: (t) => { logEl.textContent += t; } };
 function prog(p, s) { $("bar").style.width = (p * 100).toFixed(1) + "%"; $("pct").textContent = Math.round(p * 100) + "%"; if (s) $("stage").textContent = s; }
 
-class Fail extends Error { constructor(msg, stage) { super(msg); this.stage = stage; } }
+class Fail extends Error { constructor(msg, stage, detail) { super(msg); this.stage = stage; this.detail = detail || ""; } }   // detail = loi that, ghi vao nhat ky
 
 async function download(t, onP) {
   const key = `${cur.id}:${t}:${cur[t].ver || ""}:${cur[t].parts.map((p) => p.md5 || p.size).join(",")}`;
@@ -559,17 +593,17 @@ $("go").onclick = async () => {
   const lockEls = [...document.querySelectorAll("input,button,select,textarea")].filter((e) => !e.disabled && !e.closest("#fbBox,#fbBtn,#donSec"));   // gop y van gui duoc khi dang nap
   lockEls.forEach((e) => e.disabled = true);
 
-  const transport = new Transport(port, true);
+  let transport = new Transport(port, true);
   try {
-    const loader = new ESPLoader({ transport, baudrate: 921600, terminal: term });
+    let loader = new ESPLoader({ transport, baudrate: flashBaud, terminal: term });
     rec.stage = "kết nối";
-    try { await loader.main(); } catch (e) { throw new Fail("Không kết nối được mạch. Thử giữ BOOT, nhấn RST rồi bấm nạp lại.", "kết nối"); }
+    try { await loader.main(); } catch (e) { throw new Fail("Không kết nối được mạch. " + connectTip(e), "kết nối", `[${devTag(port)}] ${e?.message || e}`); }
     const det = await espDetails(loader);
     rec.chip = det.chip;
     rec.mac = det.mac;
     chipInfo = { ...det, desc: det.desc, usb: "", usbName: "" };
     const fit = checkFit(det, cur);
-    if (!fit.ok) throw new Fail(fit.problems.join(" "), "kiểm tra mạch");
+    if (!fit.ok) throw new Fail(fit.problems.join(" ") + " " + wrongBoardTip(cur), "kiểm tra mạch", fit.problems.join(" "));
     log(`Mạch: ${rec.chip} · MAC ${rec.mac}`);
 
     if (t === "pro" && !noCode() && !(unlocked && unlocked.code === codeInfo.code && unlocked.project === cur.id)) {
@@ -584,7 +618,7 @@ $("go").onclick = async () => {
           : { uid, lastMac: rec.mac, macs: arrayUnion(rec.mac), usedAt: serverTimestamp(), uses: increment(1) };
         await updateDoc(doc(db, "codes", codeInfo.code), upd);
         await setDoc(doc(db, "unlocks", uid), { code: codeInfo.code, project: cur.id, at: serverTimestamp() });
-      } catch (e) { throw new Fail("Kích hoạt mã không thành công (mã sai, bị khoá hoặc đã hết lượt).", "kích hoạt"); }
+      } catch (e) { throw new Fail("Kích hoạt mã không thành công (mã sai, bị khoá hoặc đã hết lượt).", "kích hoạt", e?.code || e?.message); }
       unlocked = { code: codeInfo.code, project: cur.id };
       if (!again) { codeInfo.uses = (codeInfo.uses || 0) + 1; codeInfo.macs = [...(codeInfo.macs || []), rec.mac]; }
       log(again ? "Mạch này đã nạp bằng mã này trước đó: không tính thêm lượt" : `Đã dùng mã: ${codeInfo.uses}/${max} mạch`);
@@ -592,7 +626,7 @@ $("go").onclick = async () => {
 
     if (limited(t) && limOn() && !credit) {
       rec.stage = "lượt nạp";
-      try { await consumeQuota(qs); } catch (e) { throw new Fail("Đã hết lượt nạp miễn phí trong khung giờ này. Đợi hết đếm ngược rồi nạp tiếp.", "lượt nạp"); }
+      try { await consumeQuota(qs); } catch (e) { throw new Fail("Đã hết lượt nạp miễn phí trong khung giờ này. Đợi hết đếm ngược rồi nạp tiếp.", "lượt nạp", e?.code || e?.message); }
       credit = true;
     }
 
@@ -611,7 +645,7 @@ $("go").onclick = async () => {
 
     rec.stage = "nạp";
     const sizes = files.map((f) => f.data.length), all = sizes.reduce((a, b) => a + b, 0);
-    await loader.writeFlash({
+    const write = (ld) => ld.writeFlash({
       fileArray: files, flashMode: "keep", flashFreq: "keep", flashSize: "keep",
       eraseAll: $("erase").checked, compress: true,
       reportProgress: (i, w, tot) => {
@@ -620,6 +654,19 @@ $("go").onclick = async () => {
       },
       calculateMD5Hash: md5u8,
     });
+    try { await write(loader); }
+    catch (e) {                                    // nhieu duong truyen o toc do cao -> ket noi lai cham hon va nap lai 1 lan
+      if (flashBaud <= SLOW_BAUD) throw e;
+      log(`Nạp bị lỗi (${e?.message || e}). Thử lại ở tốc độ chậm hơn…`);
+      rec.slow = String(e?.message || e).slice(0, 120);
+      flashBaud = SLOW_BAUD;                       // cac mach sau trong lan mo trang nay cung nap cham
+      try { await transport.disconnect(); } catch {}
+      transport = new Transport(port, true);
+      loader = new ESPLoader({ transport, baudrate: flashBaud, terminal: term });
+      prog(0.15, "Đang nạp lại chậm hơn…");
+      try { await loader.main(); } catch (e2) { throw new Fail("Không kết nối lại được mạch. " + connectTip(e2), "nạp", `[${devTag(port)}] ${e2?.message || e2}`); }
+      await write(loader);
+    }
     rec.stage = "khởi động";
     await loader.after("hard_reset");
     rec.ok = true; rec.stage = "xong";
@@ -636,8 +683,10 @@ $("go").onclick = async () => {
     if (dl) dl.onclick = (e) => { e.preventDefault(); $("donSec").scrollIntoView({ behavior: "smooth", block: "center" }); $("donSec").classList.add("flash-hl"); setTimeout(() => $("donSec").classList.remove("flash-hl"), 1600); };
   } catch (e) {
     rec.err = String(e?.message || e).slice(0, 300);
+    if (e?.detail) rec.err = `Chi tiết: ${e.detail} | ${e.message}`.slice(0, 300);   // loi that dat truoc de khong bi cat
+    else if (!(e instanceof Fail)) rec.err = `[${devTag(port)}] ${rec.err}`.slice(0, 300);
     if (e instanceof Fail) rec.stage = e.stage;
-    log("LỖI: " + rec.err);
+    log("LỖI: " + String(e?.message || e) + (e?.detail ? " (" + e.detail + ")" : ""));
     $("stage").textContent = "Lỗi";
     $("done").innerHTML = `<div class="ic">⚠️</div><h3>Chưa nạp được</h3><p class="note bad">${esc(e instanceof Fail ? e.message : "Lỗi khi " + rec.stage + ": " + rec.err)}</p>
       <button class="btn" id="retry">Thử lại</button>`;
@@ -649,6 +698,7 @@ $("go").onclick = async () => {
     lockEls.forEach((e) => e.disabled = false);
     if (!rec.ok) showQuota();
     rec.ms = Date.now() - t0;
+    if (!uid) { try { await signInAnonymously(auth); uid = auth.currentUser.uid; } catch {} }   // chua dang nhap an danh -> thu lai de van ghi duoc loi
     if (uid) addDoc(collection(db, "flashes"), { ...rec, uid, at: serverTimestamp() }).catch((e) => console.warn("flash log", e));
   }
 };
