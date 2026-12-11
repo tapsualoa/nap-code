@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Mau dien san cho du an Man dong ho GIF (trang quan ly > Du an moi > Dien san tu mau). Ban mien phi dh-gif v1.1 free.",
+  "_ghi_chu": "Mau dien san cho du an Man dong ho GIF (trang quan ly > Du an moi > Dien san tu mau). Ban mien phi dh-gif v1.1 free. Mac dinh AN (visible false), bat len khi muon cong bo.",
   "id": "man-dong-ho-gif",
   "name": "Màn đồng hồ GIF",
   "emoji": "⌚",
@@ -7,10 +7,10 @@
   "board": "ESP32-S3 N16R8 + màn đồng hồ 240×280 (ST7789, cảm ứng CST816D)",
   "desc": "Biến màn đồng hồ thông minh tháo máy thành khung ảnh GIF / video mini, gửi qua WiFi",
   "longDesc": "Tận dụng màn hình đồng hồ thông minh 240×280 bo góc (tháo từ đồng hồ cũ) gắn với ESP32-S3. Điện thoại nối WiFi của máy, mở trình duyệt là gửi được ảnh, GIF hoặc video: trang tự cắt giữa cho phủ kín màn và đổi sang GIF, không cần cài app. Máy lưu vào bộ nhớ và phát lại liên tục, tắt nguồn mở lại vẫn còn. Màn bị ngược màu, lật hình hay lệch góc thì chỉnh ngay trên trang web.",
-  "note": "Dùng ESP32-S3 N16R8 (16MB flash, 8MB PSRAM). Nối dây theo sơ đồ chân. Sau khi nạp, điện thoại vào WiFi DONG-HO-GIF (không mật khẩu) rồi mở 192.168.4.1.",
+  "note": "Dùng ESP32-S3 N16R8 (16MB flash, 8MB PSRAM). Nối dây theo sơ đồ chân. Sau khi nạp, điện thoại vào WiFi DONG-HO-GIF (không mật khẩu) rồi mở 192.168.4.1. Nạp lại bản mới sẽ đưa phần Chỉnh màn về mặc định, GIF đã gửi vẫn còn.",
   "minFlash": 16,
   "minPsram": 8,
-  "visible": true,
+  "visible": false,
   "freeOn": true,
   "proOn": false,
   "free": {
