@@ -290,7 +290,7 @@ function pick(id, scroll) {
   { const pid0 = cur.id; fetch(`choi/${pid0}/index.html`, { method: "HEAD", cache: "no-cache" }).then((r) => {
       if (r.ok && cur && cur.id === pid0) { $("pPlay").href = `choi/${pid0}/`; $("pPlay").classList.remove("hide"); } }).catch(() => {}); }
   applyUI(siteCfg, cur.board || cur.chip || "ESP32");   // khung "Can chuan bi" co ten mach cua du an
-  $("pNeed").innerHTML = needHtml(cur);
+  if ($("pNeed")) $("pNeed").innerHTML = needHtml(cur);   // trang cu con trong bo nho dem chua co khung nay
   $("pNote").textContent = cur.note || "";
   $("pNote").classList.toggle("hide", !cur.note);
   // Danh sach tinh nang: hien 4 dong dau, con lai an sau nut "Xem them"
