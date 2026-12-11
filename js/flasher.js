@@ -226,21 +226,38 @@ function renderContact(c) {
   });
 }
 
-async function loadProjects() {
+// Du an doc tu GitHub (file du-an.json + firmware trong thu muc fw/): Claude tu cap nhat ban thuong, khong can dang nhap.
+// Trung ma voi du an tren Firebase: thong tin + ban thuong lay tu GitHub, ban Pro van lay tu Firebase.
+async function loadRepoProjects() {
   try {
-    const s = await getDocs(collection(db, "projects"));
-    projects = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.visible !== false)
-      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-  } catch (e) {
+    const r = await fetch(`du-an.json?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-cache" });
+    if (!r.ok) return [];
+    const list = await r.json();
+    return Array.isArray(list) ? list.filter((p) => p && p.id).map((p) => ({ ...p, fromRepo: true })) : [];
+  } catch (e) { console.warn("du-an.json", e); return []; }
+}
+
+async function loadProjects() {
+  const [fb, repo] = await Promise.allSettled([getDocs(collection(db, "projects")), loadRepoProjects()]);
+  if (fb.status !== "fulfilled" && !repo.value?.length) {
     $("projects").innerHTML = `<div class="card note bad">Không tải được danh sách dự án. Thử tải lại trang.</div>`;
     return;
   }
+  const map = new Map();
+  if (fb.status === "fulfilled") fb.value.docs.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
+  for (const r of repo.value || []) {
+    const f = map.get(r.id);
+    map.set(r.id, f ? { ...f, ...r, pro: f.pro, proOn: f.proOn, proFree: f.proFree } : r);
+  }
+  // Du an dang an: khach khong thay; chu trang (dang dang nhap trang quan ly tren trinh duyet nay) van thay de xem truoc
+  projects = [...map.values()].filter((p) => p.visible !== false || ownerUser)
+    .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   $("pcount").textContent = projects.length + " dự án";
   $("projects").innerHTML = projects.map((p) => `
     <div class="card proj" data-id="${esc(p.id)}">
       <div class="cov">${p.cover ? `<img src="${esc(p.cover)}" alt="">` : esc(p.emoji || "🔧")}</div>
       <div class="bd"><h3>${esc(p.name)}</h3><div class="muted small">${esc(p.desc || "")}</div>
-        <div class="meta"><span class="pill">${esc(p.chip || "ESP32")}</span>
+        <div class="meta">${p.visible === false ? '<span class="pill bad">Đang ẩn</span>' : ""}<span class="pill">${esc(p.chip || "ESP32")}</span>
           ${freeOn(p) ? '<span class="pill ok">Miễn phí</span>' : ""}
           ${proOn(p) ? (proFree(p) ? '<span class="pill pro">Pro miễn phí</span>' : '<span class="pill pro">Có bản Pro</span>') : ""}</div></div>
     </div>`).join("") || '<div class="card muted">Chưa có dự án nào.</div>';
@@ -466,10 +483,18 @@ async function download(t, onP) {
   const key = `${cur.id}:${t}:${cur[t].ver || ""}:${cur[t].parts.map((p) => p.md5 || p.size).join(",")}`;
   if (fwCache[key]) { onP(1); return fwCache[key].map((f) => ({ data: f.data, address: f.address })); }
   const parts = cur[t].parts, out = [];
-  const total = parts.reduce((a, p) => a + p.chunks, 0); let n = 0;
+  const total = parts.reduce((a, p) => a + (p.file ? 1 : p.chunks), 0); let n = 0;
   for (let i = 0; i < parts.length; i++) {
-    const p = parts[i], buf = new Uint8Array(p.size); let off = 0;
-    for (let j = 0; j < p.chunks; j++) {
+    const p = parts[i]; let buf = new Uint8Array(p.size), off = 0;
+    if (p.file) {                                  // firmware nam trong repo GitHub (thu muc fw/)
+      try {
+        const r = await fetch(`${p.file}?v=${p.md5 || p.size}`, { cache: "no-cache" });
+        if (!r.ok) throw 0;
+        buf = new Uint8Array(await r.arrayBuffer()); off = buf.length;
+      } catch { throw new Fail("Không tải được firmware, thử lại", "tải"); }
+      onP(++n / total);
+    }
+    for (let j = 0; !p.file && j < p.chunks; j++) {
       const s = await getDoc(doc(db, "projects", cur.id, t, `${i}_${j}`));
       if (!s.exists()) throw new Fail("Thiếu dữ liệu firmware trên máy chủ", "tải");
       const u8 = s.data().d.toUint8Array(); buf.set(u8, off); off += u8.length;

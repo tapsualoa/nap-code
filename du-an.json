@@ -1,0 +1,37 @@
+[
+  {
+    "id": "man-dong-ho-gif",
+    "name": "Màn đồng hồ GIF",
+    "emoji": "⌚",
+    "chip": "ESP32-S3",
+    "board": "ESP32-S3 N16R8 + màn đồng hồ 240×280 (ST7789, cảm ứng CST816D)",
+    "desc": "Biến màn đồng hồ thông minh tháo máy thành khung ảnh GIF / video mini, gửi qua WiFi",
+    "longDesc": "Tận dụng màn hình đồng hồ thông minh 240×280 bo góc (tháo từ đồng hồ cũ) gắn với ESP32-S3. Điện thoại nối WiFi của máy, mở trình duyệt là gửi được ảnh, GIF hoặc video: trang tự cắt giữa cho phủ kín màn và đổi sang GIF, không cần cài app. Máy lưu vào bộ nhớ và phát lại liên tục, tắt nguồn mở lại vẫn còn. Màn bị ngược màu, lật hình hay lệch góc thì chỉnh ngay trên trang web.",
+    "note": "Dùng ESP32-S3 N16R8 (16MB flash, 8MB PSRAM). Nối dây theo sơ đồ chân. Sau khi nạp, điện thoại vào WiFi DONG-HO-GIF (không mật khẩu) rồi mở 192.168.4.1. Nạp lại bản mới sẽ đưa phần Chỉnh màn về mặc định, GIF đã gửi vẫn còn.",
+    "minFlash": 16,
+    "minPsram": 8,
+    "visible": false,
+    "freeOn": true,
+    "order": 10,
+    "proOn": false,
+    "free": {
+      "ver": "dh-gif v1.1 free",
+      "features": [
+        "Gửi ảnh, GIF, video (tới 60 giây) qua WiFi, không cần cài app",
+        "Tự cắt giữa cho phủ kín màn 240×280 bo góc",
+        "Tắt nguồn vẫn giữ GIF, mở lên phát tiếp",
+        "Chạm màn xem thông tin WiFi",
+        "Chỉnh màn trên web: đảo màu, đổi đỏ/xanh, lật hình, lệch góc, chiều cao màn"
+      ],
+      "parts": [
+        {
+          "name": "man_dong_ho_gif_free_v1.1_merged.bin",
+          "offset": 0,
+          "size": 927856,
+          "md5": "35dde0d7ccb5a5a86f9f648f7cd6c249",
+          "file": "fw/man-dong-ho-gif/man_dong_ho_gif_free_v1.1_merged.bin"
+        }
+      ]
+    }
+  }
+]
