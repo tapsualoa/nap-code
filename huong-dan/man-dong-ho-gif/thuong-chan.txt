@@ -5,9 +5,9 @@ Màn hình ST7789 | SDA / MOSI | GPIO11 |
 Màn hình ST7789 | CS | GPIO10 |
 Màn hình ST7789 | DC | GPIO9 |
 Màn hình ST7789 | RES / RST | GPIO8 |
-Đèn nền, cách 1 | LEDA (đèn +) | 3V3 | nối qua 1 trở 100Ω
-Đèn nền, cách 1 | LEDK (đèn −) | GND |
-Đèn nền, cách 2 | Điểm ON/OFF trên mạch LY736 | 3V3 | dùng cách này thì bỏ trống LEDA, LEDK
+Đèn nền cách 1 (hoặc cách 2) | LEDA (+) qua trở 100Ω | 3V3 | nối qua 1 trở 100Ω
+Đèn nền cách 1 (hoặc cách 2) | LEDK (−) | GND |
+Đèn nền cách 2 (hoặc cách 1) | ON/OFF · bỏ trống LEDA, LEDK | 3V3 | điểm ON/OFF trên mạch LY736; dùng cách này thì bỏ trống LEDA, LEDK
 Cảm ứng CST816D | VCC | 3V3 |
 Cảm ứng CST816D | GND | GND |
 Cảm ứng CST816D | SDA | GPIO13 |
