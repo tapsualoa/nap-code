@@ -30,5 +30,5 @@
 ## Lưu ý
 - **Nạp lại** bản mới thì phần **Chỉnh màn** về mặc định, cần chỉnh lại. GIF đã gửi vẫn còn (trừ khi tick **Xoá sạch bộ nhớ**).
 - GIF dài được trang tự bỏ bớt khung cho vừa bộ nhớ (tối đa khoảng 10MB).
-- Đèn nền màn nối thẳng **3V3** (bản này không chỉnh độ sáng).
+- Đèn nền màn: nối LEDA vào **3V3 qua trở 100Ω**, LEDK vào GND (bản này không chỉnh độ sáng). Nếu dùng điểm ON/OFF đèn trên mạch đồng hồ thì để trống LEDA, LEDK.
 - Muốn **album nhiều GIF**, **đồng hồ nổi trên video**, **lịch âm**, **thời tiết**: dùng **Bản Pro**.

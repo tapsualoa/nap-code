@@ -5,8 +5,8 @@ Màn ST7789 | SDA / MOSI | GPIO11
 Màn ST7789 | CS | GPIO10
 Màn ST7789 | DC | GPIO9
 Màn ST7789 | RES / RST | GPIO8
-Màn ST7789 | LEDA (đèn nền +) | 3V3 | sáng luôn
-Màn ST7789 | LEDK (đèn nền -) | GND
+Màn ST7789 | LEDA (đèn nền +) | 3V3 qua trở 100Ω | sáng luôn; dùng điểm ON/OFF thì để trống
+Màn ST7789 | LEDK (đèn nền -) | GND | dùng điểm ON/OFF thì để trống
 Mạch đồng hồ LY736 | Điểm ON/OFF đèn | 3V3 | dùng điểm này thì LEDA, LEDK để trống
 Cảm ứng CST816D | VCC | 3V3
 Cảm ứng CST816D | GND | GND
