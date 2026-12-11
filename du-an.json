@@ -10,7 +10,7 @@
     "note": "Dùng ESP32-S3 N16R8 (16MB flash, 8MB PSRAM). Nối dây theo sơ đồ chân. Sau khi nạp, điện thoại vào WiFi DONG-HO-GIF (không mật khẩu) rồi mở 192.168.4.1. Nạp lại bản mới sẽ đưa phần Chỉnh màn về mặc định, GIF đã gửi vẫn còn.",
     "minFlash": 16,
     "minPsram": 8,
-    "visible": false,
+    "visible": true,
     "freeOn": true,
     "order": 10,
     "proOn": false,
