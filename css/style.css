@@ -461,3 +461,16 @@ footer{margin-top:12px}
 .tier li.more-btn{padding-left:0}.tier li.more-btn:before{content:none}
 .tier li.more-btn a{font-weight:600;font-size:12.5px;color:var(--a1)}
 .tier.pro li.more-btn a{color:var(--pro)}
+
+/* v33 (20/12/26) */
+/* Cuon toi du an / muc trong trang: chua cho thanh tren cung, khong che ten du an */
+html{scroll-padding-top:76px}
+@media(max-width:640px){html{scroll-padding-top:62px}}
+/* Chu tren anh nen doi moi ngay: luon de doc, ke ca anh sang */
+body.has-bg .hero p{display:inline-block;color:#eef1fb;background:rgba(7,11,20,.55);padding:6px 14px;border-radius:12px;text-shadow:0 1px 3px rgba(0,0,0,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.has-bg .hero h1{text-shadow:0 2px 14px rgba(0,0,0,.65)}
+body.has-bg .sec-t h2{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+body.has-bg #pcount{color:#eef1fb;background:rgba(7,11,20,.6);padding:3px 10px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.has-bg .steps span{background:rgba(12,8,32,.78);color:#e3e6f3}
+/* Nut Gop y tam an khi de len nut Lien he */
+.fb-btn.away{opacity:0;pointer-events:none;transform:translateY(12px)}

@@ -1,4 +1,4 @@
-// Trang nap cong khai · phien ban v34 (11/12/26: ghi ro mach can dung, ghi loi that, tu giam toc do khi nhieu)
+// Trang nap cong khai · phien ban v35 (20/12/26: bo chu "Mach" lap, o xoa bo nho chi hien o du an GIF, nut Gop y tu tranh khung Lien he)
 import { ESPLoader, Transport } from "https://cdn.jsdelivr.net/npm/esptool-js@0.7.0/bundle.js";
 import {
   auth, db, BRAND, authReady, signInAnonymously, deviceInfo, country, esc, normCode,
@@ -271,6 +271,8 @@ async function loadProjects() {
 const freeOn = (p) => p.freeOn !== false && !!p.free?.parts?.length;   // chu trang bat/tat tung ban trong trang quan ly
 const proOn = (p) => p.proOn !== false && !!p.pro?.parts?.length;
 const proFree = (p) => p?.proFree === true;                             // chu trang tat ma: ai cung nap duoc ban Pro
+const eraseOn = (p) => p?.erase ?? /gif/i.test(p?.id || "");           // o "Xoa sach bo nho" chi co nghia voi du an luu GIF (du an co the dat erase: true/false)
+const boardName = (s) => String(s ?? "").replace(/^\s*mạch\s+/i, ""); // bo chu "Mach" o dau ten mach (trang da ghi "cho mach ...")
 const noCode = () => proFree(cur) || ownerMode;                       // ban Pro khong can nhap ma
 const limited = (t) => !ownerMode && (t === "free" || (t === "pro" && proFree(cur)));   // ban bi gioi han luot nap theo gio (dung chung 1 bo dem)
 let hasOpts = false, chipInfo = null, savedPort = null, goText = "";
@@ -291,6 +293,7 @@ function pick(id, scroll) {
       if (r.ok && cur && cur.id === pid0) { $("pPlay").href = `choi/${pid0}/`; $("pPlay").classList.remove("hide"); } }).catch(() => {}); }
   applyUI(siteCfg, cur.board || cur.chip || "ESP32");   // khung "Can chuan bi" co ten mach cua du an
   if ($("pNeed")) $("pNeed").innerHTML = needHtml(cur);   // trang cu con trong bo nho dem chua co khung nay
+  $("erase").checked = false; $("erase").closest("label").classList.toggle("hide", !eraseOn(cur));
   $("pNote").textContent = cur.note || "";
   $("pNote").classList.toggle("hide", !cur.note);
   // Danh sach tinh nang: hien 4 dong dau, con lai an sau nut "Xem them"
@@ -366,7 +369,7 @@ function setTier(t) {
 let shownTier = null;
 function showTier(t) {
   $("proWait").classList.add("hide");
-  $("erase").closest("label").classList.remove("hide");
+  $("erase").closest("label").classList.toggle("hide", !eraseOn(cur));
   $("infoSec").classList.remove("hide");
   $("reqCard").open = false;
   if (shownTier !== t) { shownTier = t; renderInfo(t); }
@@ -396,7 +399,7 @@ function lockPro() {
 // ---------- Kiem tra mach ----------
 // Mach du an can (hien tren cung + kem vao loi sai mach)
 function needText(p) {
-  const chip = p.chip || "ESP32", board = p.board && p.board !== chip ? p.board : "";
+  const chip = p.chip || "ESP32", board = p.board && p.board !== chip ? boardName(p.board) : "";
   const mem = [p.minFlash ? `flash ${p.minFlash}MB` : "", p.minPsram ? `PSRAM ${p.minPsram}MB` : ""].filter(Boolean).join(", ");
   return { chip, board, mem };
 }
@@ -716,6 +719,15 @@ function nextBoard() {
 let fbStars = 0;
 $("fbBtn").onclick = () => { $("fbBox").classList.toggle("hide"); if (!$("fbBox").classList.contains("hide")) $("fbMsg").focus(); };
 $("fbX").onclick = () => $("fbBox").classList.add("hide");
+// Nut Gop y noi de len nut Lien he (TikTok, Facebook) tren dien thoai -> tam an khi hai cai chong nhau
+function fbDodge() {
+  const b = $("fbBtn"), r = b.getBoundingClientRect(), hit = !$("fbBox").classList.contains("hide") ? false :
+    [...document.querySelectorAll(".contact-card .contact a")].some((a) => { const q = a.getBoundingClientRect();
+      return q.right > r.left - 6 && q.left < r.right + 6 && q.bottom > r.top - 6 && q.top < r.bottom + 6; });
+  b.classList.toggle("away", hit);
+}
+let fbRaf = 0; const fbQueue = () => { if (!fbRaf) fbRaf = requestAnimationFrame(() => { fbRaf = 0; fbDodge(); }); };
+addEventListener("scroll", fbQueue, { passive: true }); addEventListener("resize", fbQueue);
 document.querySelectorAll("#fbStars button").forEach((b) => b.onclick = () => {
   fbStars = +b.dataset.s;
   document.querySelectorAll("#fbStars button").forEach((x) => x.classList.toggle("on", +x.dataset.s <= fbStars));

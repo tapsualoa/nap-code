@@ -23,4 +23,4 @@
 ## Lưu ý
 - GIF dài sẽ được trang tự bỏ bớt khung cho vừa bộ nhớ (tối đa khoảng 10MB).
 - Khi đang ở trang Cài đặt, WiFi tạm tắt. Thoát ra là WiFi bật lại.
-- Muốn gửi **video**, xem **đồng hồ + thời tiết**, tự đặt **logo riêng**, chỉnh màu chi tiết: dùng **Bản Pro**.
+- Muốn gửi **video dài tới 60 giây**, xem **đồng hồ + thời tiết**, tự đặt **logo riêng**, chỉnh màu chi tiết: dùng **Bản Pro**.

@@ -44,6 +44,8 @@ export function fmt(s, vars = {}) {
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
+// Ten mach bo chu "Mach" o dau (trang da ghi "cho mach ..." / "Mach: ...") de khong bi lap chu
+const boardName = (s) => String(s ?? "").replace(/^\s*mạch\s+/i, "");
 export const lines = (s) => String(s || "").split("\n").map((x) => x.trim()).filter(Boolean);
 export const uiOf = (cfg) => ({ ...UI_DEFAULT, ...Object.fromEntries(Object.entries(cfg?.ui || {}).filter(([, v]) => v !== "" && v != null)) });
 const okColor = (c) => /^#[0-9a-f]{6}$/i.test(c || "");
@@ -60,7 +62,7 @@ export function applyUI(cfg, board = "ESP32") {
   const go = $("go");                              // nut nap: chi doi chu khi da chon phien ban (chua chon thi giu loi nhac)
   if (go) { go.dataset.label = fmt(u.goBtn); if (!go.disabled) go.innerHTML = go.dataset.label; }
   set("uiReqT", fmt(u.reqTitle));
-  set("uiReqL", lines(u.reqList).map((s) => `<li>${fmt(s, { mach: board })}</li>`).join(""));
+  set("uiReqL", lines(u.reqList).map((s) => `<li>${fmt(s, { mach: boardName(board) })}</li>`).join(""));
   set("uiFixT", fmt(u.fixTitle));
   set("uiFixL", lines(u.fixList).map((s) => `<li>${fmt(s)}</li>`).join(""));
   set("uiContT", fmt(u.contactTitle));
