@@ -1,4 +1,4 @@
-// Trang nap cong khai · phien ban v35 (20/12/26: bo chu "Mach" lap, o xoa bo nho chi hien o du an GIF, nut Gop y tu tranh khung Lien he)
+// Trang nap cong khai · phien ban v36 (23/12/26: anh xem truoc cho cac du an)
 import { ESPLoader, Transport } from "https://cdn.jsdelivr.net/npm/esptool-js@0.7.0/bundle.js";
 import {
   auth, db, BRAND, authReady, signInAnonymously, deviceInfo, country, esc, normCode,
@@ -14,6 +14,9 @@ const $ = (id) => document.getElementById(id);
 let siteCfg = {};
 let projects = [], cur = null, codeInfo = null, busy = false, uid = null;
 let limitCfg = null, credit = false, cdTimer = 0;   // gioi han nap ban thuong; credit = da tru 1 luot nhung chua nap xong (Thu lai khong tru them)
+// Anh xem truoc: thu muc anh/<ma du an>/1.webp, 2.webp...; so = so anh, anh 1 dung lam anh bia (link anh bia trong trang quan ly duoc uu tien)
+const SHOTS = { "gif-wifi": 2, "may-hien-song": 2, "khung-long": 6, "man-dong-ho-gif": 2 };
+const shotUrl = (id, i) => `anh/${encodeURIComponent(id)}/${i}.webp`;
 const fwCache = {};                              // firmware da tai trong lan mo trang nay -> nap mach khac khong tai lai
 let ownerUser = false, ownerMode = false;   // ownerMode: chu trang bam "bo qua ma" -> Pro khong can ma, khong tru luot (mac dinh van hoi ma nhu khach)
 let unlocked = null; // ma da kich hoat trong lan mo trang nay -> "Thu lai" khong tinh them luot
@@ -253,9 +256,10 @@ async function loadProjects() {
   projects = [...map.values()].filter((p) => p.visible !== false || ownerUser)
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   $("pcount").textContent = projects.length + " dự án";
+  const cover = (p) => p.cover || (SHOTS[p.id] ? shotUrl(p.id, 1) : "");   // anh nam de len emoji: chua tai xong / thieu anh thi van thay emoji
   $("projects").innerHTML = projects.map((p) => `
     <div class="card proj" data-id="${esc(p.id)}">
-      <div class="cov">${p.cover ? `<img src="${esc(p.cover)}" alt="">` : esc(p.emoji || "🔧")}</div>
+      <div class="cov">${esc(p.emoji || "🔧")}${cover(p) ? `<img src="${esc(cover(p))}" alt="" onerror="this.remove()">` : ""}</div>
       <div class="bd"><h3>${esc(p.name)}</h3><div class="muted small">${esc(p.desc || "")}</div>
         <div class="meta">${p.visible === false ? '<span class="pill bad">Đang ẩn</span>' : ""}<span class="pill">${esc(p.chip || "ESP32")}</span>
           ${freeOn(p) ? '<span class="pill ok">Miễn phí</span>' : ""}
@@ -287,6 +291,11 @@ function pick(id, scroll) {
   $("pName").textContent = cur.name;
   $("pChip").textContent = cur.chip || "ESP32";
   $("pDesc").textContent = cur.longDesc || cur.desc || "";
+  if ($("pShots")) {
+    const n = SHOTS[cur.id] || 0;
+    $("pShots").classList.toggle("hide", !n);
+    $("pShots").firstElementChild.innerHTML = Array.from({ length: n }, (_, i) => `<img src="${shotUrl(cur.id, i + 1)}" alt="Màn hình ${esc(cur.name)} ${i + 1}" onerror="this.remove()">`).join("");
+  }
   // Du an co ban choi thu tren web (thu muc choi/<ma du an>/) -> hien nut "Choi thu"
   $("pPlay").classList.add("hide");
   { const pid0 = cur.id; fetch(`choi/${pid0}/index.html`, { method: "HEAD", cache: "no-cache" }).then((r) => {

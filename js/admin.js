@@ -1,4 +1,4 @@
-// Trang quan ly cua chu trang
+// Trang quan ly cua chu trang · phien ban v33 (23/12/26: nut chep o muc Ma Pro chi chep ma)
 import {
   auth, db, CHUNK, MAX_USES, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit,
@@ -274,7 +274,7 @@ function codes() {
       const st = !c.active ? '<span class="pill bad">Đã khoá</span>' : u >= max ? '<span class="pill warn">Hết lượt</span>' : '<span class="pill ok">Còn lượt</span>';
       return `<tr><td class="mono">${esc(c.id)}</td><td>${esc(pName(c.project))}</td><td class="small">${esc(c.note)}</td>
         <td><b>${u}</b>/${max} <span class="tiny">(còn ${Math.max(0, max - u)})</span></td><td title="Số lần nạp Pro thành công bằng mã này, kể cả nạp lại cùng mạch">${flashN[c.id] || 0}</td><td class="mono tiny">${esc((c.macs || []).join(" "))}</td><td>${fmtTime(c.usedAt)}</td><td>${st}</td>
-        <td style="white-space:nowrap"><button class="btn sm" data-copy="${esc(c.id)}" title="Chép tin nhắn gửi khách">📋</button>
+        <td style="white-space:nowrap"><button class="btn sm" data-copy="${esc(c.id)}" title="Chép mã">📋</button>
           <button class="btn sm" data-add="${esc(c.id)}" title="Thêm 5 mạch">+5</button>
           <button class="btn sm" data-lock="${esc(c.id)}">${c.active ? "Khoá" : "Mở"}</button>
           <button class="btn sm danger" data-del="${esc(c.id)}">Xoá</button></td></tr>`;
@@ -297,11 +297,11 @@ function codes() {
     }
     await loadAll(); codes();
     $("cNew").innerHTML = `<div class="note ok" style="white-space:pre-wrap">${esc(made.map(shareText).join("\n\n"))}</div>
-      <button class="btn sm" id="cCopyAll" style="margin-top:8px">📋 Chép để gửi khách</button>`;
-    $("cCopyAll").onclick = () => { navigator.clipboard.writeText(made.map(shareText).join("\n\n")); toast("Đã chép"); };
+      <button class="btn sm" id="cCopyAll" style="margin-top:8px">📋 Chép mã</button>`;
+    $("cCopyAll").onclick = () => { navigator.clipboard.writeText(made.map((c) => c.id).join("\n")); toast("Đã chép mã"); };
   };
   P("codes").querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => {
-    navigator.clipboard.writeText(shareText(D.codes.find((c) => c.id === b.dataset.copy))); toast("Đã chép tin nhắn gửi khách");
+    navigator.clipboard.writeText(b.dataset.copy); toast("Đã chép mã");
   });
   P("codes").querySelectorAll("[data-add]").forEach((b) => b.onclick = async () => {
     const c = D.codes.find((x) => x.id === b.dataset.add);
