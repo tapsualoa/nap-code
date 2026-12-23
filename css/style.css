@@ -475,9 +475,9 @@ body.has-bg .steps span{background:rgba(12,8,32,.78);color:#e3e6f3}
 /* Nut Gop y tam an khi de len nut Lien he */
 .fb-btn.away{opacity:0;pointer-events:none;transform:translateY(12px)}
 
-/* Anh xem truoc du an (v34) */
+/* Anh xem truoc du an (v35) */
 .proj .cov img{background:var(--bg2)}
-.proj .cov:has(img){width:104px;height:78px;flex-basis:104px}
+.proj .cov:has(img){width:84px;height:63px;flex-basis:84px}
 .shots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
-.shots img{height:138px;width:auto;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);flex:none}
-@media(max-width:640px){.proj .cov:has(img){width:92px;height:69px;flex-basis:92px}.shots{flex-wrap:nowrap;overflow-x:auto}}
+.shots img{width:calc((100% - 16px)/3);height:auto;border-radius:10px;border:1px solid var(--line2);background:var(--bg2)}
+@media(max-width:640px){.proj .cov:has(img){width:76px;height:57px;flex-basis:76px}.shots img{width:calc((100% - 8px)/2)}}
